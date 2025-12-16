@@ -1,0 +1,44 @@
+@startuml
+title Analytical P-wave seismogram vs. Green's function formulation (Sánchez-Sesma et al. 2001)
+
+actor User as U
+
+package "Python Code (analytical_p_seismogram.py)" {
+  rectangle "Model parameters\n(vp, rho, dx, dz, nx, nz, sx, sz)" as CodeParams
+  rectangle "Ricker source function\n(ricker(f0, t0, nt, dt))" as CodeSrc
+  rectangle "Analytical Green’s function\nG(t) = H(t-q) / (2πρvp²√(t²-q²))" as CodeGreen
+  rectangle "Convolution: G * src(t)\n(displacement)" as CodeConv
+  rectangle "Differentiate wrt time\n→ velocity seismogram" as CodeVel
+  rectangle "Amplitude metrics\n(peak, RMS, correlation)" as CodeMetrics
+  rectangle "Comparison plot\n(FD vs Analytical)" as CodePlot
+}
+
+package "Green’s Function Theory (Sánchez-Sesma et al. 2001)" {
+  rectangle "Line-force Green’s functions\nfor 2-D homogeneous/inhomogeneous media" as GTheory
+  rectangle "Time-domain form:\nG(t) = H(t-q) / (2πρc²√(t²-q²))" as GTime
+  rectangle "Frequency-domain Hankel form:\nG(ω) ~ H₀^(1)(ωr/c)" as GHankel
+  rectangle "Traveltime q = r/vp\n(geometrical spreading, circular wavefronts)" as GTravel
+  rectangle "Source time function:\nconvolution with Green’s function\n(e.g., triangular, Ricker)" as GConv
+  rectangle "Velocity from displacement:\ntime derivative" as GVel
+  rectangle "Numerical validation:\npseudospectral FD" as GVal
+}
+
+U --> CodeParams
+CodeParams --> CodeSrc
+CodeSrc --> CodeGreen
+CodeGreen --> CodeConv
+CodeConv --> CodeVel
+CodeVel --> CodeAlign
+CodeAlign --> CodeMetrics
+CodeMetrics --> CodePlot
+
+' Parallels
+CodeParams -[dashed]-> GTravel : vp, rho, geometry → q
+CodeSrc -[dashed]-> GConv : Ricker source ↔ time function
+CodeGreen -[dashed]-> GTime : causal 2-D Green’s fn
+CodeGreen -[dashed]-> GHankel : equivalent Hankel form
+CodeConv -[dashed]-> GConv : convolution with source
+CodeVel -[dashed]-> GVel : displacement → velocity
+CodePlot -[dashed]-> GVal : FD vs analytic comparison
+
+@enduml

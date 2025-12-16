@@ -1,0 +1,49 @@
+@startuml
+title PINN Workflow for 1D Wave Equation
+
+start
+
+:Define domain bounds (lb, ub), wave speed c;
+:Sample collocation points X_f;
+:Sample initial condition points (x_ic, t_ic, u_ic, v_ic);
+:Sample boundary condition points (x_bc, t_bc, u_bc);
+
+:Initialize Neural Network (weights, biases);
+:Define placeholders for inputs (x_f, t_f, ...);
+
+:Forward pass: compute u_pred = NN(x,t);
+
+:Compute derivatives using Autodiff;
+:Form PDE residual f_u = u_tt - c^2 * u_xx;
+
+:Compute initial condition predictions (u_ic_pred, u_ic_t);
+:Compute boundary predictions (u_bc_pred);
+
+:Calculate loss components;
+fork
+  :loss_f = mean((f_u)^2);\n(Physics residual);
+fork again
+  :loss_ic = ||u_ic_pred - u_ic||^2\n+ ||u_ic_t - v_ic||^2;\n(Initial condition);
+fork again
+  :loss_bc = ||u_bc_pred - u_bc||^2;\n(Boundary condition);
+end fork
+
+:Total loss = loss_f + loss_ic + loss_bc;
+
+repeat
+  :Feed collocation, IC, BC data;
+  :Run optimizer step (Adam)\nupdate NN weights;
+repeat while (iterations < 3000) is (yes)
+stop
+
+:Training complete;
+
+:Create prediction grid (X_star, T_star);
+:Evaluate NN to get u_star;
+:Reshape into U(x,t);
+
+:Visualize results with Matplotlib\n(animation or snapshots);
+
+stop
+
+@enduml P
